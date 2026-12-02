@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encrypted Wish Lists</title>
+<style>
+  :root{--red:#b3262e;--green:#1f6b45;--gold:#e7b24a;--ink:#1d2330;--snow:#f7f9fc;--card:#fff;--muted:#5c6577;--line:#dde3ec}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--snow);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,#5a1218,#a3232b);color:#fff;padding:2.2rem 1.2rem 2rem;text-align:center}
+  header h1{margin:0 0 .3rem;font-size:clamp(1.8rem,4vw,2.6rem)}
+  header p{margin:0 auto;max-width:660px;opacity:.92}
+  main{max-width:960px;margin:0 auto;padding:1.2rem}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;margin:1.2rem 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  section.locked{opacity:.45;pointer-events:none;filter:grayscale(.6)}
+  h2{margin-top:0;font-size:1.3rem}
+  .step{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:.1rem .7rem;font-size:.8rem;font-weight:700;margin-right:.4rem;vertical-align:middle}
+  .wheel{position:sticky;top:0;z-index:5;background:#0f2a3d;color:#fff;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+  .wheel h2{color:#fff;font-size:1.1rem;margin-bottom:.4rem}
+  .strip{display:grid;grid-template-columns:auto repeat(26,1fr);gap:2px;font-family:"Courier New",monospace;font-weight:700;font-size:clamp(.6rem,1.6vw,1rem);text-align:center}
+  .strip div{padding:.2rem 0;border-radius:4px}
+  .strip .lab{font-family:system-ui;font-size:.75rem;font-weight:600;text-align:right;padding-right:.4rem;opacity:.8}
+  .p{background:#1d4766}.c{background:var(--gold);color:#3a2700}
+  .slider{display:flex;align-items:center;gap:.8rem;margin-top:.6rem;flex-wrap:wrap}
+  input[type=range]{flex:1;min-width:180px;accent-color:var(--gold)}
+  .shiftnum{font-size:1.4rem;font-weight:800;min-width:2.5rem;text-align:center}
+  .card{border:2px dashed #c9b98f;background:#fffaf0;border-radius:12px;padding:1rem;margin:.6rem 0}
+  .from{font-size:.85rem;color:var(--muted);margin-bottom:.3rem}
+  .cipher{font-family:"Courier New",monospace;font-size:1.25rem;font-weight:700;letter-spacing:2px;word-break:break-word;color:var(--red)}
+  .hint{background:#eef6f1;border-left:4px solid var(--green);padding:.6rem .9rem;border-radius:8px;margin:.6rem 0}
+  .think{background:#fff8e6;border-left:4px solid var(--gold);padding:.7rem .9rem;border-radius:8px;margin:.8rem 0}
+  .think b{color:#8a5a00}
+  input[type=text],textarea{font:inherit;font-family:"Courier New",monospace;width:100%;padding:.6rem;border:1px solid var(--line);border-radius:8px;font-size:1rem;text-transform:uppercase}
+  textarea{min-height:70px}
+  button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:.55rem .95rem;cursor:pointer;background:var(--green);color:#fff}
+  button.secondary{background:#e9edf3;color:var(--ink)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+  .msg{font-weight:700;margin-top:.4rem;min-height:1.4rem}
+  .ok{color:var(--green)}.bad{color:var(--red)}
+  .bars{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;align-items:end;height:140px;margin-top:.6rem}
+  .bar{background:var(--red);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+  .bar span{position:absolute;top:-1.2rem;left:0;right:0;text-align:center;font-size:.7rem;color:var(--muted)}
+  .barlabels{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;font-family:"Courier New",monospace;font-weight:700;text-align:center;font-size:.8rem}
+  .brute{font-family:"Courier New",monospace;font-size:.9rem;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .brute div{padding:.25rem .6rem;border-bottom:1px solid var(--line)}
+  .brute div.hit{background:#e3f4ea;font-weight:700}
+  .out{font-family:"Courier New",monospace;font-size:1.1rem;font-weight:700;background:#f1f4f8;border-radius:8px;padding:.6rem;min-height:2.4rem;word-break:break-word}
+  details{margin-top:.6rem} summary{cursor:pointer;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Encrypted Wish Lists</h1>
+  <p>Some elves are worried that nosy siblings are reading the wish lists, so they started scrambling them with a <b>Caesar cipher</b>. Now Santa can't read them either! Decode the lists before the sleigh leaves.</p>
+</header>
+<main>
+
+<div class="wheel">
+  <h2>🛠️ Elf Cipher Strip</h2>
+  <div class="strip" id="strip"></div>
+  <div class="slider">
+    <span>Shift:</span>
+    <input type="range" min="0" max="25" value="0" id="shift">
+    <span class="shiftnum" id="shiftnum">0</span>
+  </div>
+  <div style="font-size:.85rem;opacity:.85;margin-top:.3rem">To <b>encrypt</b>, find a letter in the top row and write the gold letter under it. To <b>decrypt</b>, find the gold letter and read the letter above it.</div>
+</div>
+
+<section>
+  <h2>How a Caesar cipher works</h2>
+  <p>Every letter slides forward in the alphabet by the same amount, called the <b>shift</b> (or the <b>key</b>). With a shift of 3, A becomes D, B becomes E, and at the end it wraps around, so X becomes A. Julius Caesar is said to have used this to send military messages more than 2,000 years ago.</p>
+  <p>Try it: set the strip to shift 3 and encode the word <b>SNOW</b>. (You should get VQRZ.)</p>
+</section>
+
+<section id="L1">
+  <h2><span class="step">List 1</span>The easy one</h2>
+  <div class="card"><div class="from">From: Elf Pip · Shift: <b>3</b></div><div class="cipher" id="c1"></div></div>
+  <input type="text" id="a1" placeholder="Type the decoded wish list…">
+  <div class="row"><button data-check="1">Check</button></div>
+  <div class="msg" id="m1"></div>
+</section>
+
+<section id="L2" class="locked">
+  <h2><span class="step">List 2</span>A riddle for a key</h2>
+  <div class="card"><div class="from">From: Elf Juniper · Shift: <i>the number of sides on a stop sign</i></div><div class="cipher" id="c2"></div></div>
+  <input type="text" id="a2" placeholder="Type the decoded wish list…">
+  <div class="row"><button data-check="2">Check</button></div>
+  <div class="msg" id="m2"></div>
+</section>
+
+<section id="L3" class="locked">
+  <h2><span class="step">List 3</span>No key at all</h2>
+  <div class="card"><div class="from">From: Elf Thistle · Shift: <b>??? (top secret)</b></div><div class="cipher" id="c3"></div></div>
+  <div class="hint"><b>Codebreaker's trick, frequency analysis:</b> In English, the most common letter by far is <b>E</b>. Count which letter shows up most in the scrambled message. It's probably an E in disguise. Then figure out the shift that turns E into that letter.</div>
+  <div class="row"><button class="secondary" id="countBtn">Count the letters for me</button></div>
+  <div id="freq" hidden>
+    <div class="bars" id="bars"></div>
+    <div class="barlabels" id="barlabels"></div>
+  </div>
+  <input type="text" id="a3" placeholder="Type the decoded wish list…" style="margin-top:.8rem">
+  <div class="row"><button data-check="3">Check</button></div>
+  <div class="msg" id="m3"></div>
+</section>
+
+<section id="L4" class="locked">
+  <h2><span class="step">Debrief</span>How a computer breaks it</h2>
+  <p>A Caesar cipher only has <b>25 possible keys</b>. A computer can simply try every one of them, which is called a <b>brute-force attack</b>. Click to try all 25 on List 3:</p>
+  <div class="row"><button id="bruteBtn">Try every key</button></div>
+  <div class="brute" id="brute" hidden></div>
+  <div class="think"><b>Discuss:</b>
+    <ol style="margin:.4rem 0 0">
+      <li>How long did the brute-force attack take? How long would it take you by hand?</li>
+      <li>How did you know which of the 25 lines was the real message? (Could a computer tell, too?)</li>
+      <li>The encryption that protects your phone and online banking uses keys with about 2<sup>128</sup> possibilities, which is roughly 340 trillion trillion trillion. If a computer tried a trillion keys per second, about how long would it take?</li>
+      <li>Frequency analysis only needed the message itself, not the key. What does that tell you about designing a good cipher?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="L5" class="locked">
+  <h2><span class="step">Your turn</span>Send a secret wish</h2>
+  <p>Pick a secret shift, write your own wish, and trade the scrambled version with a partner. Don't tell them your key! Can they crack it?</p>
+  <div class="row"><label>Secret shift: <input type="number" id="myShift" min="1" max="25" value="5" style="width:4.5rem;font:inherit;padding:.3rem"></label></div>
+  <textarea id="myMsg" placeholder="I WISH FOR…"></textarea>
+  <p style="margin:.6rem 0 .2rem;font-weight:600">Scrambled:</p>
+  <div class="out" id="myOut"></div>
+  <p style="margin:1rem 0 .2rem;font-weight:600">Cracking a partner's message? Paste it here and drag the shift on the Elf Cipher Strip until it makes sense:</p>
+  <textarea id="crackIn" placeholder="Paste scrambled text…"></textarea>
+  <div class="out" id="crackOut"></div>
+</section>
+
+<section id="LB" class="locked">
+  <h2><span class="step" style="background:var(--red)">⭐ Bonus</span>Build a codebreaker with AI</h2>
+  <p>Elf Bramble intercepted one more message, and nobody knows the shift. This time, don't crack it by hand. Get <b>Google Gemini</b> to help you write a <b>Python</b> program that cracks it for you.</p>
+  <div class="card"><div class="from">Intercepted by: Elf Bramble · Shift: <b>unknown</b></div><div class="cipher" id="cB"></div></div>
+  <ol>
+    <li>Open <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> and sign in with your school Google account.</li>
+    <li>Ask Gemini to write Python code that decodes a Caesar cipher by trying <b>every possible shift</b>. Paste the scrambled message into your prompt. Be specific: say what the program should do and what it should print.</li>
+    <li>Run the code. You can use Gemini's run button if it shows one, or paste the code into <a href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a>.</li>
+    <li>Find the line that makes sense and type the decoded message below.</li>
+  </ol>
+  <div class="hint"><b>Stuck on your prompt?</b> Try something like: <i>"Write a short Python program for a beginner that decodes a Caesar cipher message by trying all 25 shifts and printing each result with its shift number. Here is the message: …"</i></div>
+  <input type="text" id="aB" placeholder="Type the decoded message…">
+  <div class="row"><button data-check="B">Check</button></div>
+  <div class="msg" id="mB"></div>
+  <div class="think"><b>Don't just trust the AI. Check it:</b>
+    <ol style="margin:.4rem 0 0">
+      <li>Find the line of code that actually shifts a letter. Explain to a partner how it works.</li>
+      <li>What does the code do with spaces? Did Gemini handle them correctly the first time?</li>
+      <li>Did the code have any bugs, or did you need to ask Gemini to fix something? What did you change in your prompt?</li>
+    </ol>
+  </div>
+  <div class="hint"><b>Extra challenge:</b> Ask Gemini to change the program so it <i>picks the right answer by itself</i> instead of printing all 25. (Hint: what do real English sentences have a lot of?) Does it work on Elf Thistle's message from List 3, too?</div>
+</section>
+
+</main>
+<footer>Mount St. Joseph University · Center for IT Engagement</footer>
+
+<script>
+const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const enc=(t,k)=>t.toUpperCase().replace(/[A-Z]/g,c=>A[(A.indexOf(c)+k+26)%26]);
+const dec=(t,k)=>enc(t,-k);
+const norm=t=>t.toUpperCase().replace(/[^A-Z]/g,"");
+const $=id=>document.getElementById(id);
+// ciphertexts only; keys are needed to check answers
+const LEVELS={1:{c:"D QHZ VNDWHERDUG DQG ZDUP VRFNV",k:3},2:{c:"I BMTMAKWXM BW AMM BPM VWZBP ABIZ",k:8},3:{c:"GCVRJV JVEU KYIVV EVN JCVUJ KYV VCMVJ BVVG TIRJYZEX KYV FCU FEVJ",k:17},B:{c:"NZNZL HTES PIECL XLCDSXLWWZHD QZC ESP HSZWP HZCVDSZA",k:11}};
+for(const n in LEVELS)$("c"+n).textContent=LEVELS[n].c;
+
+function drawStrip(){
+  const k=+$("shift").value;$("shiftnum").textContent=k;
+  $("strip").innerHTML='<div class="lab">Plain</div>'+[...A].map(c=>`<div class="p">${c}</div>`).join("")+
+    '<div class="lab">Cipher</div>'+[...A].map((c,i)=>`<div class="c">${A[(i+k)%26]}</div>`).join("");
+  drawCrack();
+}
+$("shift").oninput=drawStrip;
+
+const unlockNext={1:"L2",2:"L3",3:"L4"};
+const praise={1:"🎁 Correct! Pip wants a skateboard and warm socks.",2:"🔭 Correct! A stop sign has 8 sides, so the shift was 8.",3:"🛷 You cracked it without the key! The shift was 17. Scroll down to see how a computer does it.",B:"☕ You and your AI coding partner cracked it! The shift was 11. Cocoa for everyone!"};
+document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{
+  const n=b.dataset.check,L=LEVELS[n],m=$("m"+n);
+  if(norm($("a"+n).value)===norm(dec(L.c,L.k))){m.className="msg ok";m.textContent=praise[n];b.disabled=true;
+    if(n==="B")return;
+    const nx=$(unlockNext[n]);nx.classList.remove("locked");if(n==3){$("L5").classList.remove("locked");$("LB").classList.remove("locked");}
+    setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),600);}
+  else{m.className="msg bad";m.textContent="Not quite. Check each letter against the strip, and make sure the shift is set right.";}
+});
+
+$("countBtn").onclick=()=>{
+  const t=norm(LEVELS[3].c),cnt=[...A].map(c=>[...t].filter(x=>x===c).length),mx=Math.max(...cnt);
+  $("bars").innerHTML=cnt.map(v=>`<div class="bar" style="height:${100*v/mx}%">${v?`<span>${v}</span>`:""}</div>`).join("");
+  $("barlabels").innerHTML=[...A].map(c=>`<div>${c}</div>`).join("");
+  $("freq").hidden=false;
+};
+
+$("bruteBtn").onclick=()=>{
+  const t=LEVELS[3].c;
+  $("brute").innerHTML=Array.from({length:25},(_,i)=>i+1).map(k=>`<div class="${k===LEVELS[3].k?"hit":""}">Key ${String(k).padStart(2," ")}: ${dec(t,k)}</div>`).join("");
+  $("brute").hidden=false;
+};
+
+function drawMine(){const k=Math.min(25,Math.max(1,+$("myShift").value||1));$("myOut").textContent=enc($("myMsg").value,k)}
+$("myShift").oninput=drawMine;$("myMsg").oninput=drawMine;
+function drawCrack(){$("crackOut").textContent=dec($("crackIn").value,+$("shift").value)}
+$("crackIn").oninput=drawCrack;
+drawStrip();
+</script>
+</body>
+</html>
