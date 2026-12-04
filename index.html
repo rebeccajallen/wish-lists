@@ -17,6 +17,7 @@
   h2{margin-top:0;font-size:1.3rem}
   .step{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:.1rem .7rem;font-size:.8rem;font-weight:700;margin-right:.4rem;vertical-align:middle}
   .wheel{position:sticky;top:0;z-index:5;background:#0f2a3d;color:#fff;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+  .wheel.unstick{position:static}
   .wheel h2{color:#fff;font-size:1.1rem;margin-bottom:.4rem}
   .strip{display:grid;grid-template-columns:auto repeat(26,1fr);gap:2px;font-family:"Courier New",monospace;font-weight:700;font-size:clamp(.6rem,1.6vw,1rem);text-align:center}
   .strip div{padding:.2rem 0;border-radius:4px}
@@ -48,6 +49,13 @@
   .brute div.hit{background:#e3f4ea;font-weight:700}
   .out{font-family:"Courier New",monospace;font-size:1.1rem;font-weight:700;background:#f1f4f8;border-radius:8px;padding:.6rem;min-height:2.4rem;word-break:break-word}
   details{margin-top:.6rem} summary{cursor:pointer;font-weight:600}
+  .wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.4rem;margin:.6rem 0}
+  .wb label{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:.3rem;font-family:"Courier New",monospace;font-weight:700}
+  .wb label small{font-family:system-ui;font-weight:400;color:var(--muted);font-size:.7rem}
+  .wb input{width:2.2rem;text-align:center;font:inherit;font-weight:700;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:.15rem;color:var(--green)}
+  .wb label.dup input{border-color:var(--red);background:#fbe5e6}
+  .solve{font-family:"Courier New",monospace;font-size:1.05rem;line-height:1.9;letter-spacing:1px;background:#f1f4f8;border-radius:8px;padding:.8rem;word-break:break-word}
+  .solve .u{color:#a7afbd}.solve .k{color:var(--green);font-weight:800}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem}
 </style>
 </head>
@@ -156,6 +164,40 @@
   <div class="hint"><b>Extra challenge:</b> Ask Gemini to change the program so it <i>picks the right answer by itself</i> instead of printing all 25. (Hint: what do real English sentences have a lot of?) Does it work on Elf Thistle's message from List 3, too?</div>
 </section>
 
+<section id="LF" class="locked">
+  <h2><span class="step" style="background:#0f2a3d">🕵️ Final challenge</span>A real codebreaking job</h2>
+  <p>Someone at the North Pole got smarter. This message doesn't use a shift. <b>Every letter was swapped for a random different letter</b>, so E might be G and T might be N. This is called a <b>substitution cipher</b>.</p>
+  <div class="think"><b>Why the Cipher Strip can't help:</b> A Caesar cipher has 25 keys. A substitution cipher has about <b>403,000,000,000,000,000,000,000,000</b> (26 × 25 × 24 × … × 1). Even if a computer tried a billion keys every second, it would take more than 10 billion years to try them all. Brute force is off the table. You'll need patterns, code and your own brain.</div>
+  <div class="card"><div class="from">Intercepted transmission · Key: <b>unknown</b></div><div class="cipher" id="cF" style="font-size:1.05rem"></div></div>
+
+  <h3>Your mission</h3>
+  <ol>
+    <li><b>Get the data.</b> Ask Gemini to write Python code that counts how often each letter appears in the message, from most to least common. Then ask for code that lists the most common one-letter, two-letter and three-letter <i>words</i>. Run it in Gemini or <a href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a>.</li>
+    <li><b>Make smart guesses.</b> The most common English letters are E, T, A, O, I and N. The most common three-letter word is THE. A one-letter word is almost always A or I.</li>
+    <li><b>Test your guesses</b> in the workbench below. Type the real letter under each scrambled letter and watch the message appear. Green letters are your guesses.</li>
+    <li><b>Look for half-finished words.</b> If you see TH_T or C_RISTMAS, you can fill in the missing letter. Keep going until it all makes sense.</li>
+  </ol>
+
+  <h3>Codebreaker's workbench</h3>
+  <p style="font-size:.9rem;color:var(--muted);margin:.2rem 0">Each box shows a scrambled letter and how many times it appears. Type your guess for the real letter. A red box means you used the same guess twice.</p>
+  <div class="wb" id="wb"></div>
+  <div class="row"><button class="secondary" id="wbClear">Clear all guesses</button></div>
+  <div class="solve" id="solve"></div>
+
+  <input type="text" id="aF" placeholder="Type the fully decoded message…" style="margin-top:.8rem">
+  <div class="row"><button data-check="F">Check</button></div>
+  <div class="msg" id="mF"></div>
+
+  <div class="think"><b>Try this experiment:</b> Paste the scrambled message into Gemini and just ask, <i>"Decode this message."</i> Then check its answer in the workbench. Does every scrambled letter <i>always</i> turn into the same real letter? AI chatbots sometimes give an answer that <b>sounds</b> right but doesn't actually match the code. They make up a believable message instead of solving it.
+    <ol style="margin:.4rem 0 0">
+      <li>Was Gemini's answer correct? How could you tell?</li>
+      <li>Which worked better: asking AI for the answer, or asking AI to write code that helped <i>you</i> find it? Why?</li>
+      <li>Real codebreakers at places like the NSA use computers to do the counting and testing. What part of the job still needs a human?</li>
+    </ol>
+  </div>
+  <div class="hint"><b>Expert level:</b> Ask Gemini to write a Python program that solves substitution ciphers automatically, using "hill climbing" with English letter-pair frequencies. Can it crack the message without any help from you?</div>
+</section>
+
 </main>
 <footer>Mount St. Joseph University · Center for IT Engagement</footer>
 
@@ -167,7 +209,10 @@ const norm=t=>t.toUpperCase().replace(/[^A-Z]/g,"");
 const $=id=>document.getElementById(id);
 // ciphertexts only; keys are needed to check answers
 const LEVELS={1:{c:"D QHZ VNDWHERDUG DQG ZDUP VRFNV",k:3},2:{c:"I BMTMAKWXM BW AMM BPM VWZBP ABIZ",k:8},3:{c:"GCVRJV JVEU KYIVV EVN JCVUJ KYV VCMVJ BVVG TIRJYZEX KYV FCU FEVJ",k:17},B:{c:"NZNZL HTES PIECL XLCDSXLWWZHD QZC ESP HSZWP HZCVDSZA",k:11}};
+const SUB={c:"NBG VGJUGN UGJCZG LYU NBG KYUNB ZYEG BYN JYJYD CV BCQQGK CK NBG NBCUQ QUDIGU YL NBG IYUOVBYZ QGVO. NBG OGS NY NBDN QUDIGU CV NDZGQ FKQGU NBG VEGCXB VJBGQFEG. QY KYN NGEE NBG GEMGV CK NBG HDCEUYYH, TGJDFVG NBGS JDKKYN OGGZ D VGJUGN DKQ NBGS ICEE QUCKO CN DEE TGLYUG JBUCVNHDV.",k:"QHIALUEMWCNFVTKXDJYBRSZGOP"};
+const subDec=t=>t.replace(/[A-Z]/g,c=>SUB.k[A.indexOf(c)]);
 for(const n in LEVELS)$("c"+n).textContent=LEVELS[n].c;
+$("cF").textContent=SUB.c;
 
 function drawStrip(){
   const k=+$("shift").value;$("shiftnum").textContent=k;
@@ -178,12 +223,13 @@ function drawStrip(){
 $("shift").oninput=drawStrip;
 
 const unlockNext={1:"L2",2:"L3",3:"L4"};
-const praise={1:"🎁 Correct! Pip wants a skateboard and warm socks.",2:"🔭 Correct! A stop sign has 8 sides, so the shift was 8.",3:"🛷 You cracked it without the key! The shift was 17. Scroll down to see how a computer does it.",B:"☕ You and your AI coding partner cracked it! The shift was 11. Cocoa for everyone!"};
+const praise={1:"🎁 Correct! Pip wants a skateboard and warm socks.",2:"🔭 Correct! A stop sign has 8 sides, so the shift was 8.",3:"🛷 You cracked it without the key! The shift was 17. Scroll down to see how a computer does it.",B:"☕ You and your AI coding partner cracked it! The shift was 11. Cocoa for everyone!",F:"🕵️ Mission complete! You cracked a cipher with 403 septillion possible keys. Real codebreakers would be proud."};
 document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{
   const n=b.dataset.check,L=LEVELS[n],m=$("m"+n);
-  if(norm($("a"+n).value)===norm(dec(L.c,L.k))){m.className="msg ok";m.textContent=praise[n];b.disabled=true;
-    if(n==="B")return;
-    const nx=$(unlockNext[n]);nx.classList.remove("locked");if(n==3){$("L5").classList.remove("locked");$("LB").classList.remove("locked");}
+  const target=n==="F"?subDec(SUB.c):dec(L.c,L.k);
+  if(norm($("a"+n).value)===norm(target)){m.className="msg ok";m.textContent=praise[n];b.disabled=true;
+    if(n==="B"||n==="F")return;
+    const nx=$(unlockNext[n]);nx.classList.remove("locked");if(n==3){$("L5").classList.remove("locked");$("LB").classList.remove("locked");$("LF").classList.remove("locked");}
     setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),600);}
   else{m.className="msg bad";m.textContent="Not quite. Check each letter against the strip, and make sure the shift is set right.";}
 });
@@ -206,6 +252,23 @@ $("myShift").oninput=drawMine;$("myMsg").oninput=drawMine;
 function drawCrack(){$("crackOut").textContent=dec($("crackIn").value,+$("shift").value)}
 $("crackIn").oninput=drawCrack;
 drawStrip();
+
+// substitution workbench
+const subCount={};for(const ch of SUB.c)if(/[A-Z]/.test(ch))subCount[ch]=(subCount[ch]||0)+1;
+const subLetters=Object.keys(subCount).sort((a,b)=>subCount[b]-subCount[a]||a.localeCompare(b));
+$("wb").innerHTML=subLetters.map(c=>`<label id="wl${c}">${c}<small>×${subCount[c]}</small><input maxlength="1" data-c="${c}"></label>`).join("");
+const guess={};
+function drawSolve(){
+  const vals={};subLetters.forEach(c=>{const g=guess[c];if(g)vals[g]=(vals[g]||0)+1});
+  subLetters.forEach(c=>$("wl"+c).classList.toggle("dup",!!guess[c]&&vals[guess[c]]>1));
+  $("solve").innerHTML=[...SUB.c].map(ch=>/[A-Z]/.test(ch)?(guess[ch]?`<span class="k">${guess[ch]}</span>`:`<span class="u">${ch}</span>`):(ch===" "?"&nbsp;":ch)).join("");
+}
+document.querySelectorAll("#wb input").forEach(inp=>inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z]/g,"");inp.value=v;guess[inp.dataset.c]=v;drawSolve()});
+$("wbClear").onclick=()=>{document.querySelectorAll("#wb input").forEach(i=>i.value="");for(const k in guess)delete guess[k];drawSolve()};
+drawSolve();
+// the strip isn't used in the final challenge, so stop it covering the workbench
+const wheel=document.querySelector(".wheel");
+addEventListener("scroll",()=>{wheel.classList.toggle("unstick",$("LF").getBoundingClientRect().top<innerHeight*0.6)},{passive:true});
 </script>
 </body>
 </html>
