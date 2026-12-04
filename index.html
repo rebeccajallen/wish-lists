@@ -91,7 +91,7 @@
   <div class="msg" id="m1"></div>
 </section>
 
-<section id="L2" class="locked">
+<section id="L2">
   <h2><span class="step">List 2</span>A riddle for a key</h2>
   <div class="card"><div class="from">From: Elf Juniper · Shift: <i>the number of sides on a stop sign</i></div><div class="cipher" id="c2"></div></div>
   <input type="text" id="a2" placeholder="Type the decoded wish list…">
@@ -99,7 +99,7 @@
   <div class="msg" id="m2"></div>
 </section>
 
-<section id="L3" class="locked">
+<section id="L3">
   <h2><span class="step">List 3</span>No key at all</h2>
   <div class="card"><div class="from">From: Elf Thistle · Shift: <b>??? (top secret)</b></div><div class="cipher" id="c3"></div></div>
   <div class="hint"><b>Codebreaker's trick, frequency analysis:</b> In English, the most common letter by far is <b>E</b>. Count which letter shows up most in the scrambled message. It's probably an E in disguise. Then figure out the shift that turns E into that letter.</div>
@@ -113,7 +113,7 @@
   <div class="msg" id="m3"></div>
 </section>
 
-<section id="L4" class="locked">
+<section id="L4">
   <h2><span class="step">Debrief</span>How a computer breaks it</h2>
   <p>A Caesar cipher only has <b>25 possible keys</b>. A computer can simply try every one of them, which is called a <b>brute-force attack</b>. Click to try all 25 on List 3:</p>
   <div class="row"><button id="bruteBtn">Try every key</button></div>
@@ -128,7 +128,7 @@
   </div>
 </section>
 
-<section id="L5" class="locked">
+<section id="L5">
   <h2><span class="step">Your turn</span>Send a secret wish</h2>
   <p>Pick a secret shift, write your own wish, and trade the scrambled version with a partner. Don't tell them your key! Can they crack it?</p>
   <div class="row"><label>Secret shift: <input type="number" id="myShift" min="1" max="25" value="5" style="width:4.5rem;font:inherit;padding:.3rem"></label></div>
@@ -140,7 +140,7 @@
   <div class="out" id="crackOut"></div>
 </section>
 
-<section id="LB" class="locked">
+<section id="LB">
   <h2><span class="step" style="background:var(--red)">⭐ Bonus</span>Build a codebreaker with AI</h2>
   <p>Elf Bramble intercepted one more message, and nobody knows the shift. This time, don't crack it by hand. Get <b>Google Gemini</b> to help you write a <b>Python</b> program that cracks it for you.</p>
   <div class="card"><div class="from">Intercepted by: Elf Bramble · Shift: <b>unknown</b></div><div class="cipher" id="cB"></div></div>
@@ -164,7 +164,7 @@
   <div class="hint"><b>Extra challenge:</b> Ask Gemini to change the program so it <i>picks the right answer by itself</i> instead of printing all 25. (Hint: what do real English sentences have a lot of?) Does it work on Elf Thistle's message from List 3, too?</div>
 </section>
 
-<section id="LF" class="locked">
+<section id="LF">
   <h2><span class="step" style="background:#0f2a3d">🕵️ Final challenge</span>A real codebreaking job</h2>
   <p>Someone at the North Pole got smarter. This message doesn't use a shift. <b>Every letter was swapped for a random different letter</b>, so E might be G and T might be N. This is called a <b>substitution cipher</b>.</p>
   <div class="think"><b>Why the Cipher Strip can't help:</b> A Caesar cipher has 25 keys. A substitution cipher has about <b>403,000,000,000,000,000,000,000,000</b> (26 × 25 × 24 × … × 1). Even if a computer tried a billion keys every second, it would take more than 10 billion years to try them all. Brute force is off the table. You'll need patterns, code and your own brain.</div>
@@ -222,15 +222,12 @@ function drawStrip(){
 }
 $("shift").oninput=drawStrip;
 
-const unlockNext={1:"L2",2:"L3",3:"L4"};
-const praise={1:"🎁 Correct! Pip wants a skateboard and warm socks.",2:"🔭 Correct! A stop sign has 8 sides, so the shift was 8.",3:"🛷 You cracked it without the key! The shift was 17. Scroll down to see how a computer does it.",B:"☕ You and your AI coding partner cracked it! The shift was 11. Cocoa for everyone!",F:"🕵️ Mission complete! You cracked a cipher with 403 septillion possible keys. Real codebreakers would be proud."};
+const praise={1:"🎁 Correct! Pip wants a skateboard and warm socks.",2:"🔭 Correct! A stop sign has 8 sides, so the shift was 8.",3:"🛷 You cracked it without the key! The shift was 17. Check out the debrief to see how a computer does it.",B:"☕ You and your AI coding partner cracked it! The shift was 11. Cocoa for everyone!",F:"🕵️ Mission complete! You cracked a cipher with 403 septillion possible keys. Real codebreakers would be proud."};
 document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{
   const n=b.dataset.check,L=LEVELS[n],m=$("m"+n);
   const target=n==="F"?subDec(SUB.c):dec(L.c,L.k);
   if(norm($("a"+n).value)===norm(target)){m.className="msg ok";m.textContent=praise[n];b.disabled=true;
-    if(n==="B"||n==="F")return;
-    const nx=$(unlockNext[n]);nx.classList.remove("locked");if(n==3){$("L5").classList.remove("locked");$("LB").classList.remove("locked");$("LF").classList.remove("locked");}
-    setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),600);}
+}
   else{m.className="msg bad";m.textContent="Not quite. Check each letter against the strip, and make sure the shift is set right.";}
 });
 
